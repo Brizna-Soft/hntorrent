@@ -26,6 +26,10 @@ on:
         description: 'Número de la versión a publicar, por ejemplo 0.27.0 (vacío: el siguiente)'
         type: string
         default: ''
+      solo_codigo:
+        description: 'Publicar los cambios del programa con las bibliotecas ya probadas'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -58,12 +62,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           FORZAR: ${{ inputs.forzar }}
           VERSION_PEDIDA: ${{ inputs.version }}
+          SOLO_CODIGO: ${{ inputs.solo_codigo }}
         run: |
           $api = @{ 'User-Agent' = 'hntorrent'; 'Authorization' = "Bearer $env:GITHUB_TOKEN" }
           $ltAntes = (Get-Content -Raw vendor\vcpkg-overlays\ports\libtorrent\vcpkg.json | ConvertFrom-Json).version
           $vcAntes = (git -C vendor\vcpkg rev-parse HEAD).Trim()
-          .\actualizar-libtorrent.ps1
-          .\actualizar-vcpkg.ps1
+          if ($env:SOLO_CODIGO -ne 'true') {
+            .\actualizar-libtorrent.ps1
+            .\actualizar-vcpkg.ps1
+          }
           $ltDespues = (Get-Content -Raw vendor\vcpkg-overlays\ports\libtorrent\vcpkg.json | ConvertFrom-Json).version
           $vcDespues = (git -C vendor\vcpkg rev-parse HEAD).Trim()
           $cambios = @()
