@@ -141,6 +141,11 @@ jobs:
         shell: powershell
         run: .\compilar.ps1 -SinCopiar -Publicacion
 
+      - name: Comprobar la reserva de espacio y la reanudación
+        if: steps.buscar.outputs.hay == 'si' && github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: .\scripts\probar-almacenamiento.ps1
+
       - name: Guardar bibliotecas compiladas
         if: always() && steps.buscar.outputs.hay == 'si'
         uses: actions/cache/save@v6

@@ -237,6 +237,15 @@ target_link_libraries(
 set_property(TARGET PicoTorrent PROPERTY ENABLE_EXPORTS 1)
 set_property(TARGET PicoTorrent PROPERTY OUTPUT_NAME HNTorrent)
 
+# A local-only transfer exercises the actual Windows allocation and resume paths.
+enable_testing()
+add_executable(HNTorrent-storage-test EXCLUDE_FROM_ALL tests/storagepolicy.cpp)
+target_link_libraries(HNTorrent-storage-test PRIVATE LibtorrentRasterbar::torrent-rasterbar)
+target_compile_definitions(HNTorrent-storage-test PRIVATE _WIN32_WINNT=0x0A00)
+target_compile_options(HNTorrent-storage-test PRIVATE /W4 /WX /utf-8)
+add_test(NAME storage-policy COMMAND HNTorrent-storage-test)
+set_tests_properties(storage-policy PROPERTIES TIMEOUT 120)
+
 # Generate coredb
 add_custom_command(
     TARGET PicoTorrent POST_BUILD

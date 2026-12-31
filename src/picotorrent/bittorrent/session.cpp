@@ -34,6 +34,7 @@
 #include "addparams.hpp"
 #include "semver.hpp"
 #include "sessionstatistics.hpp"
+#include "storagepolicy.hpp"
 #include "torrenthandle.hpp"
 #include "torrentstatistics.hpp"
 #include "torrentstatus.hpp"
@@ -420,6 +421,7 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
         // we do not emit any events for it.
         m_metadataSearches.insert({ hash, lt::torrent_handle() });
 
+        pt::BitTorrent::ApplyStoragePolicy(params);
         m_session->async_add_torrent(params);
     }
 }
@@ -438,7 +440,9 @@ void Session::AddTorrent(lt::add_torrent_params const& params)
         m_metadataRemoving.insert(res);
     }
 
-    m_session->async_add_torrent(params);
+    auto storageParams = params;
+    pt::BitTorrent::ApplyStoragePolicy(storageParams);
+    m_session->async_add_torrent(storageParams);
 }
 
 bool Session::HasTorrent(lt::info_hash_t const& hash)
@@ -591,6 +595,10 @@ void Session::OnAlert()
         case lt::file_error_alert::alert_type:
         {
             lt::file_error_alert* fea = lt::alert_cast<lt::file_error_alert>(alert);
+
+            // Keep the useful error code without recording names or file paths.
+            BOOST_LOG_TRIVIAL(warning) << "Torrent file operation failed (error "
+                << fea->error.value() << ", category " << fea->error.category().name() << ")";
 
             auto torrent = m_torrents.at(fea->handle.info_hashes());
 
@@ -1027,6 +1035,7 @@ void Session::LoadTorrents()
             params.userdata.get<AddParams>()->labelName = label_name;
         }
 
+        pt::BitTorrent::ApplyStoragePolicy(params);
         m_session->async_add_torrent(params);
     }
 

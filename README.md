@@ -22,6 +22,9 @@ y [wxWidgets](https://www.wxwidgets.org) para la ventana.
   - la firma cubre la versión y la huella SHA-256 del paquete, así que nadie puede colar una versión vieja ni
     cambiar el archivo.
 - **Interfaz nueva:** en español, con tema claro y oscuro, y confirmación antes de quitar un torrent.
+- **Archivos grandes en Windows:** se reserva el espacio completo de los archivos al empezar a escribirlos,
+  también al reanudar descargas guardadas. Puede tardar al principio y requiere espacio para los archivos
+  elegidos; evita que las piezas repartidas generen millones de fragmentos y detengan la descarga.
 
 ## Cómo se publica cada versión
 
@@ -51,6 +54,9 @@ Otros scripts:
 - `actualizar-libtorrent.ps1` y `actualizar-vcpkg.ps1`: suben las versiones de las bibliotecas.
 - `empaquetar.ps1`: arma el .zip.
 - `generar-avisos.ps1`: junta las licencias de terceros en `AVISOS-DE-TERCEROS.txt`.
+- `scripts/probar-almacenamiento.ps1`: después de compilar, comprueba con una transferencia local que se
+  reserva el espacio completo, se conserva el progreso al reanudar y el contenido llega intacto. También
+  se ejecuta en GitHub antes de empaquetar o publicar.
 
 ## Política de firma de código (Code signing policy)
 
